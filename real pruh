@@ -1,0 +1,171 @@
+local player = game.Players.LocalPlayer
+local gui = Instance.new("ScreenGui", player:WaitForChild("PlayerGui"))
+
+gui.Name = "AbyssalUI"
+gui.ResetOnSpawn = false
+
+-- 🔲 CONTAINER
+local container = Instance.new("Frame", gui)
+container.Size = UDim2.new(0, 256, 0, 126)
+container.Position = UDim2.new(0.5, -128, 0.3, 0)
+container.BackgroundTransparency = 1
+
+-- 🔵 BORDER
+local border = Instance.new("Frame", container)
+border.Size = UDim2.new(1, 6, 1, 6)
+border.Position = UDim2.new(0, -3, 0, -3)
+border.BackgroundColor3 = Color3.new(1,1,1)
+border.BorderSizePixel = 0
+border.ZIndex = 1
+
+local borderCorner = Instance.new("UICorner", border)
+borderCorner.CornerRadius = UDim.new(0, 18)
+
+-- 🌊 GRADIENT
+local gradient = Instance.new("UIGradient", border)
+gradient.Color = ColorSequence.new({
+	ColorSequenceKeypoint.new(0, Color3.fromRGB(0, 130, 255)),
+	ColorSequenceKeypoint.new(0.3, Color3.fromRGB(0, 180, 255)),
+	ColorSequenceKeypoint.new(0.6, Color3.fromRGB(0, 100, 255)),
+	ColorSequenceKeypoint.new(1, Color3.fromRGB(0, 200, 255))
+})
+gradient.Rotation = 45
+
+task.spawn(function()
+	while true do
+		for i = -1, 1, 0.01 do
+			gradient.Offset = Vector2.new(i, 0)
+			task.wait(0.015)
+		end
+	end
+end)
+
+-- 🔳 MAIN FRAME
+local frame = Instance.new("Frame", container)
+frame.Size = UDim2.new(1, 0, 1, 0)
+frame.BackgroundColor3 = Color3.fromRGB(5, 15, 35)
+frame.BorderSizePixel = 0
+frame.ZIndex = 2
+
+local corner = Instance.new("UICorner", frame)
+corner.CornerRadius = UDim.new(0, 16)
+
+-- 🏷️ TITLE (DRAG HANDLE)
+local title = Instance.new("TextLabel", frame)
+title.Size = UDim2.new(1, -10, 0, 40)
+title.Position = UDim2.new(0, 10, 0, 0)
+title.BackgroundTransparency = 1
+title.Text = "⚓️ Abyssal Base Protector"
+title.TextColor3 = Color3.fromRGB(220, 240, 255)
+title.Font = Enum.Font.GothamBlack
+title.TextSize = 18
+title.TextXAlignment = Enum.TextXAlignment.Left
+title.ZIndex = 3
+
+-- 🔥 DRAG SYSTEM (TITLE ONLY)
+local UIS = game:GetService("UserInputService")
+local dragging = false
+local startPos, startFramePos
+
+title.InputBegan:Connect(function(input)
+	if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+		dragging = true
+		startPos = input.Position
+		startFramePos = container.Position
+
+		input.Changed:Connect(function()
+			if input.UserInputState == Enum.UserInputState.End then
+				dragging = false
+			end
+		end)
+	end
+end)
+
+UIS.InputChanged:Connect(function(input)
+	if dragging and (input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch) then
+		local delta = input.Position - startPos
+		container.Position = UDim2.new(
+			startFramePos.X.Scale,
+			startFramePos.X.Offset + delta.X,
+			startFramePos.Y.Scale,
+			startFramePos.Y.Offset + delta.Y
+		)
+	end
+end)
+
+-- CONTENT
+local content = Instance.new("Frame", frame)
+content.Position = UDim2.new(0, 0, 0, 40)
+content.Size = UDim2.new(1, 0, 1, -40)
+content.BackgroundTransparency = 1
+content.ZIndex = 4
+
+-- Label
+local label = Instance.new("TextLabel", content)
+label.Position = UDim2.new(0, 15, 0, 5)
+label.Size = UDim2.new(0, 150, 0, 30)
+label.BackgroundTransparency = 1
+label.Text = "Auto-Defense"
+label.TextColor3 = Color3.fromRGB(240, 240, 240)
+label.Font = Enum.Font.GothamBold
+label.TextSize = 16
+label.TextXAlignment = Enum.TextXAlignment.Left
+label.ZIndex = 5
+
+-- Toggle
+local toggle = Instance.new("TextButton", content)
+toggle.Position = UDim2.new(1, -80, 0, 5)
+toggle.Size = UDim2.new(0, 65, 0, 30)
+toggle.BackgroundColor3 = Color3.fromRGB(70, 70, 70)
+toggle.Text = ""
+toggle.AutoButtonColor = false
+toggle.ZIndex = 5
+
+local toggleCorner = Instance.new("UICorner", toggle)
+toggleCorner.CornerRadius = UDim.new(1, 0)
+
+-- Circle
+local circle = Instance.new("Frame", toggle)
+circle.Size = UDim2.new(0, 24, 0, 24)
+circle.Position = UDim2.new(0, 3, 0.5, -12)
+circle.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+circle.ZIndex = 6
+
+local circleCorner = Instance.new("UICorner", circle)
+circleCorner.CornerRadius = UDim.new(1, 0)
+
+-- Toggle Logic
+local enabled = false
+
+toggle.MouseButton1Click:Connect(function()
+	enabled = not enabled
+	
+	if enabled then
+		toggle.BackgroundColor3 = Color3.fromRGB(0, 170, 255)
+		circle:TweenPosition(UDim2.new(1, -27, 0.5, -12), "Out", "Quad", 0.2, true)
+	else
+		toggle.BackgroundColor3 = Color3.fromRGB(70, 70, 70)
+		circle:TweenPosition(UDim2.new(0, 3, 0.5, -12), "Out", "Quad", 0.2, true)
+	end
+end)
+
+-- ✨ GLOW DOTS
+for i = 1, 18 do
+	local dot = Instance.new("Frame", frame)
+	dot.Size = UDim2.new(0, 5, 0, 5)
+	dot.Position = UDim2.new(math.random(), 0, math.random(), 0)
+	dot.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+	dot.BackgroundTransparency = 0.3
+	dot.ZIndex = 2
+
+	local dotCorner = Instance.new("UICorner", dot)
+	dotCorner.CornerRadius = UDim.new(1, 0)
+
+	task.spawn(function()
+		while true do
+			local newPos = UDim2.new(math.random(), 0, math.random(), 0)
+			dot:TweenPosition(newPos, "InOut", "Sine", math.random(2,5), true)
+			task.wait(math.random(2,5))
+		end
+	end)
+end
